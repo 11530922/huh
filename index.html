@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>日台文化季 | 日台カルチャーシーズン</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入中、日文與 Inter 字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+TC:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            washi: '#F8F5EE',
+            indigoAi: '#1E3A5F',
+            vermilion: '#C84B31',
+            ink: '#1F2421',
+            moss: '#4F6D5B',
+          },
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'system-ui', 'sans-serif'],
+            serif: ['Noto Serif TC', 'Noto Sans JP', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* 細緻和紙紋理背景與平滑滾動 */
+    html {
+      scroll-behavior: smooth;
+    }
+    body {
+      background-color: #F8F5EE;
+      background-image: radial-gradient(rgba(30, 58, 95, 0.05) 1px, transparent 0);
+      background-size: 24px 24px;
+      color: #1F2421;
+    }
+    .omikuji-shake {
+      animation: omikujiShake 0.55s ease-in-out;
+    }
+    @keyframes omikujiShake {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      20% { transform: rotate(-7deg) translateY(-4px); }
+      40% { transform: rotate(7deg) translateY(-6px); }
+      60% { transform: rotate(-5deg) translateY(-3px); }
+      80% { transform: rotate(5deg) translateY(-2px); }
+    }
+    /* 日式青海波細紋與御守卡片質感 */
+    .seigaiha-bg {
+      background-image:
+        radial-gradient(circle at 50% 100%, transparent 10px, rgba(30, 58, 95, 0.06) 11px, rgba(30, 58, 95, 0.06) 12px, transparent 13px),
+        radial-gradient(circle at 0% 100%, transparent 10px, rgba(30, 58, 95, 0.06) 11px, rgba(30, 58, 95, 0.06) 12px, transparent 13px),
+        radial-gradient(circle at 100% 100%, transparent 10px, rgba(30, 58, 95, 0.06) 11px, rgba(30, 58, 95, 0.06) 12px, transparent 13px);
+      background-size: 44px 22px;
+    }
+    .omikuji-paper-reveal {
+      animation: paperReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes paperReveal {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-vermilion/20 selection:text-vermilion">
+  <!-- 頂部導覽列 -->
+  <header class="sticky top-0 z-40 backdrop-blur-md bg-washi/90 border-b border-indigoAi/15">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- 品牌標誌 -->
+      <a href="#top" class="flex items-center gap-2.5 group">
+        <span class="w-9 h-9 rounded-full bg-vermilion text-white flex items-center justify-center font-serif font-bold text-sm shadow-sm group-hover:scale-105 transition-transform">
+          台日
+        </span>
+        <div class="leading-tight">
+          <div id="brand-title" class="font-serif font-bold text-indigoAi text-base sm:text-lg">日台文化季</div>
+          <div id="brand-sub" class="text-[11px] text-ink/60 tracking-wider">TAIWAN × JAPAN FESTIVAL</div>
+        </div>
+      </a>
+
+      <!-- 桌機版導覽 -->
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-ink/80">
+        <a href="#programs" data-i18n="nav.programs" class="hover:text-vermilion transition-colors">精選單元</a>
+        <a href="#interactive" data-i18n="nav.interactive" class="hover:text-vermilion transition-colors">互動體驗</a>
+        <a href="#schedule" data-i18n="nav.schedule" class="hover:text-vermilion transition-colors">展演時刻</a>
+      </nav>
+
+      <!-- 中日文切換器 -->
+      <div class="flex items-center gap-2">
+        <div
+          role="group"
+          aria-label="Language switcher"
+          class="inline-flex rounded-full bg-indigoAi/10 p-1 border border-indigoAi/15"
+        >
+          <button
+            type="button"
+            id="btn-zh"
+            onclick="setLanguage('zh')"
+            class="px-3 py-1 rounded-full text-xs sm:text-sm font-semibold transition-all bg-indigoAi text-white shadow-sm"
+          >
+            中文
+          </button>
+          <button
+            type="button"
+            id="btn-ja"
+            onclick="setLanguage('ja')"
+            class="px-3 py-1 rounded-full text-xs sm:text-sm font-semibold transition-all text-indigoAi hover:bg-white/60"
+          >
+            日本語
+          </button>
+        </div>
+
+        <!-- 手機版選單按鈕 -->
+        <button
+          type="button"
+          id="mobile-menu-btn"
+          onclick="toggleMobileMenu()"
+          class="md:hidden p-2 rounded-xl text-indigoAi hover:bg-indigoAi/10"
+          aria-label="Toggle menu"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- 手機版下拉選單 -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-indigoAi/10 bg-washi px-4 py-3 space-y-2 text-sm">
+      <a href="#programs" onclick="toggleMobileMenu()" data-i18n="nav.programs" class="block py-2 px-3 rounded-xl hover:bg-indigoAi/5">精選單元</a>
+      <a href="#interactive" onclick="toggleMobileMenu()" data-i18n="nav.interactive" class="block py-2 px-3 rounded-xl hover:bg-indigoAi/5">互動體驗</a>
+      <a href="#schedule" onclick="toggleMobileMenu()" data-i18n="nav.schedule" class="block py-2 px-3 rounded-xl hover:bg-indigoAi/5">展演時刻</a>
+    </div>
+  </header>
+
+  <main id="top" class="flex-1">
+    <!-- 主視覺區（Hero） -->
+    <section class="relative overflow-hidden py-14 sm:py-20 px-4 sm:px-6">
+      <div class="max-w-6xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-vermilion/10 text-vermilion text-xs sm:text-sm font-medium border border-vermilion/20">
+            <span class="w-2 h-2 rounded-full bg-vermilion animate-pulse"></span>
+            <span data-i18n="hero.badge">2026 冬季限定 · 台北華山 × 東京代官山連線</span>
+          </div>
+
+          <h1 data-i18n="hero.title" class="font-serif text-3xl sm:text-5xl lg:text-6xl font-bold text-indigoAi leading-tight tracking-tight">
+            以工藝與光影，串聯台日的冬日記憶
+          </h1>
+
+          <p data-i18n="hero.desc" class="text-base sm:text-lg text-ink/75 max-w-2xl leading-relaxed">
+            從鐵道便當、陶瓷器皿到獨立音樂與街頭插畫，日台文化季邀請你用雙語探索兩地日常美學，並在線上體驗專屬的緣分占卜與紀念印章。
+          </p>
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <a
+              href="#interactive"
+              data-i18n="hero.ctaPrimary"
+              class="px-6 py-3 rounded-2xl bg-vermilion text-white font-semibold shadow-md shadow-vermilion/20 hover:bg-vermilion/90 transition-all"
+            >
+              開始互動體驗
+            </a>
+            <a
+              href="#programs"
+              data-i18n="hero.ctaSecondary"
+              class="px-6 py-3 rounded-2xl bg-white text-indigoAi font-semibold border border-indigoAi/20 hover:border-indigoAi/50 transition-all"
+            >
+              瀏覽文化單元
+            </a>
+          </div>
+        </div>
+
+        <!-- 視覺卡片（SVG 裝飾構圖，無外部圖片依賴） -->
+        <div class="lg:col-span-5">
+          <div class="rounded-3xl bg-white/90 border border-indigoAi/15 p-6 shadow-xl shadow-indigoAi/5">
+            <svg viewBox="0 0 400 320" class="w-full h-auto rounded-2xl" role="img" aria-label="Taiwan Japan Cultural Motif">
+              <rect width="400" height="320" rx="20" fill="#1E3A5F" />
+              <!-- 旭日與山稜線 -->
+              <circle cx="275" cy="115" r="56" fill="#C84B31" opacity="0.92" />
+              <path d="M0 245 Q100 175 200 225 T400 195 L400 320 L0 320 Z" fill="#F8F5EE" opacity="0.95" />
+              <path d="M0 275 Q130 220 245 265 T400 245 L400 320 L0 320 Z" fill="#4F6D5B" opacity="0.85" />
+              <!-- 燈籠線條裝飾 -->
+              <line x1="95" y1="0" x2="95" y2="85" stroke="#F8F5EE" stroke-width="2" opacity="0.6" />
+              <rect x="68" y="85" width="54" height="72" rx="24" fill="#C84B31" stroke="#F8F5EE" stroke-width="2" />
+              <text x="95" y="128" text-anchor="middle" fill="#F8F5EE" font-size="22" font-family="Noto Serif TC, serif">祭</text>
+            </svg>
+            <div class="mt-4 flex items-center justify-between text-xs text-ink/65">
+              <span data-i18n="hero.cardCaption">雙語策展實驗室 · Prototype v0.1</span>
+              <span class="font-mono text-indigoAi">ZH / JA</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 精選文化單元 -->
+    <section id="programs" class="py-14 px-4 sm:px-6 border-t border-indigoAi/10 bg-white/50">
+      <div class="max-w-6xl mx-auto">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+          <div>
+            <p class="text-xs uppercase tracking-widest text-vermilion font-semibold">CURATED TRACKS</p>
+            <h2 data-i18n="programs.title" class="font-serif text-2xl sm:text-3xl font-bold text-indigoAi mt-1">精選文化單元</h2>
+          </div>
+          <p data-i18n="programs.subtitle" class="text-sm text-ink/65">切換語言即可同步檢視中、日文策展說明。</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <!-- 單元 1 -->
+          <article class="rounded-3xl bg-white p-6 border border-indigoAi/10 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full text-xs font-medium bg-indigoAi/10 text-indigoAi mb-4" data-i18n="p1.tag">工藝與器物</span>
+              <h3 data-i18n="p1.title" class="font-serif text-xl font-bold text-ink mb-2">鶯歌陶 × 美濃燒對話展</h3>
+              <p data-i18n="p1.desc" class="text-sm text-ink/70 leading-relaxed">
+                透過茶器與餐桌風景，比較兩地泥土質地與窯變色彩，並開放現場手拉坯體驗預約。
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-ink/10 text-xs text-moss font-medium" data-i18n="p1.meta">展區 A · 每日 10:00 - 20:00</div>
+          </article>
+
+          <!-- 單元 2 -->
+          <article class="rounded-3xl bg-white p-6 border border-indigoAi/10 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full text-xs font-medium bg-vermilion/10 text-vermilion mb-4" data-i18n="p2.tag">飲食文化</span>
+              <h3 data-i18n="p2.title" class="font-serif text-xl font-bold text-ink mb-2">鐵道便當與喫茶文化市集</h3>
+              <p data-i18n="p2.desc" class="text-sm text-ink/70 leading-relaxed">
+                集結復刻駅弁、職人手沖咖啡與台灣茶席，重現跨海旅途中的味覺記憶。
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-ink/10 text-xs text-moss font-medium" data-i18n="p2.meta">中庭市集 · 每日 11:00 - 21:00</div>
+          </article>
+
+          <!-- 單元 3 -->
+          <article class="rounded-3xl bg-white p-6 border border-indigoAi/10 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full text-xs font-medium bg-moss/15 text-moss mb-4" data-i18n="p3.tag">聲音與影像</span>
+              <h3 data-i18n="p3.title" class="font-serif text-xl font-bold text-ink mb-2">夜行列車：台日獨立聲景</h3>
+              <p data-i18n="p3.desc" class="text-sm text-ink/70 leading-relaxed">
+                結合城市錄音、投影裝置與雙地音樂人演出，打造沈浸式的冬夜聽覺旅程。
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-ink/10 text-xs text-moss font-medium" data-i18n="p3.meta">戶外舞台 · 18:30 準時開演</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 互動體驗區（分頁切換：緣分御守抽籤 / 紀念印章牆） -->
+    <section id="interactive" class="py-16 px-4 sm:px-6">
+      <div class="max-w-5xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-8">
+          <p class="text-xs uppercase tracking-widest text-vermilion font-semibold">INTERACTIVE LAB</p>
+          <h2 data-i18n="inter.title" class="font-serif text-2xl sm:text-3xl font-bold text-indigoAi mt-1">互動體驗區</h2>
+          <p data-i18n="inter.subtitle" class="text-sm sm:text-base text-ink/70 mt-2">
+            先完成基礎架構的兩個輕量互動模組，未來可再擴充 AR 集章或語音導覽。
+          </p>
+        </div>
+
+        <!-- 互動分頁按鈕 -->
+        <div class="flex justify-center gap-2 mb-8">
+          <button
+            type="button"
+            id="tab-omikuji"
+            onclick="switchTab('omikuji')"
+            data-i18n="inter.tabOmikuji"
+            class="px-5 py-2.5 rounded-2xl text-sm font-semibold bg-indigoAi text-white shadow-sm transition-all"
+          >
+            緣分御守抽籤
+          </button>
+          <button
+            type="button"
+            id="tab-stamp"
+            onclick="switchTab('stamp')"
+            data-i18n="inter.tabStamp"
+            class="px-5 py-2.5 rounded-2xl text-sm font-semibold bg-white text-indigoAi border border-indigoAi/20 hover:bg-indigoAi/5 transition-all"
+          >
+            紀念印章互動板
+          </button>
+        </div>
+
+        <!-- 模組 1：緣分御守抽籤 -->
+        <div id="panel-omikuji" class="relative overflow-hidden rounded-3xl bg-white seigaiha-bg border border-indigoAi/20 p-6 sm:p-10 shadow-xl shadow-indigoAi/5">
+          <!-- 四角日式紋樣裝飾 -->
+          <span aria-hidden="true" class="pointer-events-none absolute top-4 left-4 w-6 h-6 border-t-2 border-l-2 border-vermilion/50 rounded-tl-lg"></span>
+          <span aria-hidden="true" class="pointer-events-none absolute top-4 right-4 w-6 h-6 border-t-2 border-r-2 border-vermilion/50 rounded-tr-lg"></span>
+          <span aria-hidden="true" class="pointer-events-none absolute bottom-4 left-4 w-6 h-6 border-b-2 border-l-2 border-indigoAi/40 rounded-bl-lg"></span>
+          <span aria-hidden="true" class="pointer-events-none absolute bottom-4 right-4 w-6 h-6 border-b-2 border-r-2 border-indigoAi/40 rounded-br-lg"></span>
+
+          <div class="relative grid lg:grid-cols-12 gap-8 items-start">
+            <!-- 左側：籤筒 + 搭配御守 SVG -->
+            <div class="lg:col-span-5 flex flex-col items-center text-center bg-washi/90 backdrop-blur-sm rounded-3xl p-6 border border-indigoAi/10">
+              <div class="flex items-center gap-2 text-[11px] tracking-[0.25em] text-indigoAi/70 font-semibold mb-4">
+                <span class="w-1.5 h-1.5 rotate-45 bg-vermilion"></span>
+                <span data-i18n="omikuji.boxBadge">神籤與御守</span>
+                <span class="w-1.5 h-1.5 rotate-45 bg-vermilion"></span>
+              </div>
+
+              <div class="flex items-end justify-center gap-5">
+                <!-- 六角籤筒 -->
+                <div
+                  id="omikuji-box"
+                  class="w-28 h-44 rounded-t-xl rounded-b-3xl bg-gradient-to-b from-vermilion via-[#B63C24] to-[#7F2413] text-washi flex flex-col items-center justify-between py-4 shadow-xl border-2 border-amber-200/80 select-none relative"
+                >
+                  <div class="w-16 h-1.5 rounded-full bg-amber-200/80"></div>
+                  <div class="flex flex-col items-center">
+                    <span class="text-[10px] tracking-[0.2em] text-amber-100/90">OMIKUJI</span>
+                    <span class="font-serif text-3xl font-bold my-1">籤</span>
+                  </div>
+                  <span class="text-[10px] px-2 py-0.5 rounded-full bg-black/20 border border-amber-200/40" data-i18n="omikuji.boxTag">台日共鳴</span>
+                </div>
+
+                <!-- 對應御守 SVG -->
+                <div class="flex flex-col items-center">
+                  <svg id="omikuji-charm-svg" viewBox="0 0 110 156" class="w-24 h-36 drop-shadow-md transition-transform duration-300" role="img" aria-label="Omamori Charm">
+                    <!-- 結繩與流蘇 -->
+                    <path d="M55 4 C38 4, 34 22, 55 28 C76 22, 72 4, 55 4 Z" fill="none" stroke="#C84B31" stroke-width="3.5" />
+                    <path d="M44 26 L55 36 L66 26" fill="none" stroke="#D9A441" stroke-width="3" stroke-linecap="round" />
+                    <!-- 御守本體 -->
+                    <rect id="charm-body" x="18" y="34" width="74" height="106" rx="18" fill="#1E3A5F" stroke="#E7C873" stroke-width="2.5" />
+                    <!-- 內框紋 -->
+                    <rect x="25" y="42" width="60" height="90" rx="13" fill="none" stroke="#E7C873" stroke-width="1" stroke-dasharray="3 3" opacity="0.8" />
+                    <!-- 十字結繩 -->
+                    <line x1="18" y1="62" x2="92" y2="62" stroke="#E7C873" stroke-width="4" />
+                    <circle cx="55" cy="62" r="7" fill="#C84B31" stroke="#F8F5EE" stroke-width="1.5" />
+                    <!-- 御守字樣 -->
+                    <text id="charm-kanji" x="55" y="96" text-anchor="middle" fill="#F8F5EE" font-size="22" font-weight="700" font-family="Noto Serif TC, serif">旅緣</text>
+                    <text id="charm-sub" x="55" y="118" text-anchor="middle" fill="#E7C873" font-size="9.5" letter-spacing="2">守</text>
+                  </svg>
+                  <span id="omikuji-charm-name" class="mt-1 text-xs font-semibold text-indigoAi">山海旅緣守</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onclick="drawOmikuji()"
+                data-i18n="omikuji.btn"
+                class="mt-6 w-full max-w-[240px] py-3 px-5 rounded-2xl bg-gradient-to-r from-vermilion to-[#A9351E] text-white font-semibold shadow-md shadow-vermilion/25 hover:brightness-105 active:scale-[0.99] transition-all"
+              >
+                搖籤占卜
+              </button>
+            </div>
+
+            <!-- 右側：精緻籤詩卡片、運勢指標與行動建議 -->
+            <div id="omikuji-result-card" class="lg:col-span-7 space-y-5 bg-washi/95 rounded-3xl p-6 sm:p-7 border border-amber-500/25 shadow-inner">
+              <div class="flex flex-wrap items-center justify-between gap-2 border-b border-indigoAi/15 pb-3.5">
+                <div class="flex items-center gap-2">
+                  <span class="inline-block w-2 h-5 rounded-full bg-vermilion"></span>
+                  <span class="text-xs uppercase tracking-widest text-ink/60 font-medium" data-i18n="omikuji.resultLabel">抽籤結果</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span id="omikuji-poem-no" class="px-2.5 py-0.5 rounded-full text-xs font-mono bg-indigoAi/10 text-indigoAi">第壹番</span>
+                  <span id="omikuji-rank" class="px-3.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300/70">大吉 · 旅縁</span>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <h3 id="omikuji-title" class="font-serif text-2xl sm:text-3xl font-bold text-indigoAi">山海相逢，雙城皆暖</h3>
+                <p id="omikuji-verse" class="font-serif text-sm sm:text-base text-vermilion/90 italic tracking-wide">
+                  「冬日微風過海峽，茶煙輕繞木窗前。」
+                </p>
+                <p id="omikuji-msg" class="text-sm sm:text-base text-ink/80 leading-relaxed pt-1">
+                  按下左側「搖籤占卜」，抽取屬於你的日台文化季籤詩、搭配御守與今日運勢建議。
+                </p>
+              </div>
+
+              <!-- 運勢四維指標 -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="rounded-2xl bg-white p-3 border border-indigoAi/10">
+                  <div class="text-[11px] text-ink/55" data-i18n="omikuji.luckTravel">旅運</div>
+                  <div id="luck-travel" class="mt-1 text-sm font-bold text-indigoAi">★★★★★</div>
+                </div>
+                <div class="rounded-2xl bg-white p-3 border border-indigoAi/10">
+                  <div class="text-[11px] text-ink/55" data-i18n="omikuji.luckArt">藝文緣</div>
+                  <div id="luck-art" class="mt-1 text-sm font-bold text-vermilion">★★★★☆</div>
+                </div>
+                <div class="rounded-2xl bg-white p-3 border border-indigoAi/10">
+                  <div class="text-[11px] text-ink/55" data-i18n="omikuji.luckFood">食緣</div>
+                  <div id="luck-food" class="mt-1 text-sm font-bold text-moss">★★★★★</div>
+                </div>
+                <div class="rounded-2xl bg-white p-3 border border-indigoAi/10">
+                  <div class="text-[11px] text-ink/55" data-i18n="omikuji.luckBond">人際</div>
+                  <div id="luck-bond" class="mt-1 text-sm font-bold text-amber-700">★★★★☆</div>
+                </div>
+              </div>
+
+              <!-- 建議與推薦體驗 -->
+              <div class="grid sm:grid-cols-2 gap-3 pt-1">
+                <div class="rounded-2xl bg-white p-4 border border-indigoAi/10">
+                  <div class="text-xs font-semibold text-vermilion mb-1" data-i18n="omikuji.adviceLabel">開運建議</div>
+                  <p id="omikuji-advice" class="text-xs sm:text-sm text-ink/75 leading-relaxed">
+                    隨身攜帶暖色配件，與同行者分享一份駅弁或茶點。
+                  </p>
+                </div>
+                <div class="rounded-2xl bg-indigoAi text-washi p-4 flex flex-col justify-between">
+                  <span class="text-xs text-amber-200/90" data-i18n="omikuji.recLabel">推薦體驗</span>
+                  <span id="omikuji-rec" class="font-serif font-semibold text-sm sm:text-base mt-1">茶席 × 獨立聲景</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 模組 2：紀念印章互動板 -->
+        <div id="panel-stamp" class="hidden rounded-3xl bg-white border border-indigoAi/15 p-6 sm:p-10 shadow-lg shadow-indigoAi/5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h3 data-i18n="stamp.title" class="font-serif text-xl font-bold text-indigoAi">數位紀念印章牆</h3>
+              <p data-i18n="stamp.desc" class="text-sm text-ink/65">點擊下方格子蓋章，收集完成可解鎖活動徽章。</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <span id="stamp-progress" class="text-sm font-semibold text-vermilion">已收集 0 / 4</span>
+              <button
+                type="button"
+                onclick="resetStamps()"
+                data-i18n="stamp.reset"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-medium border border-ink/20 hover:bg-ink/5"
+              >
+                重設
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4" id="stamp-grid"></div>
+          <p id="stamp-toast" class="mt-5 text-sm text-moss font-medium min-h-[1.25rem]"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 展演時刻表 -->
+    <section id="schedule" class="py-14 px-4 sm:px-6 border-t border-indigoAi/10 bg-white/50">
+      <div class="max-w-6xl mx-auto">
+        <h2 data-i18n="schedule.title" class="font-serif text-2xl sm:text-3xl font-bold text-indigoAi mb-6">展演時刻表</h2>
+        <div class="rounded-3xl bg-white border border-indigoAi/10 overflow-hidden">
+          <div class="divide-y divide-ink/10 text-sm">
+            <div class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="font-mono text-vermilion font-semibold">11:00</span>
+              <span data-i18n="s1.name" class="font-semibold text-ink">開幕茶會與雙城連線導覽</span>
+              <span data-i18n="s1.loc" class="text-ink/60">主展廳</span>
+            </div>
+            <div class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="font-mono text-vermilion font-semibold">14:30</span>
+              <span data-i18n="s2.name" class="font-semibold text-ink">台日陶藝家對談：器物與生活</span>
+              <span data-i18n="s2.loc" class="text-ink/60">講座空間</span>
+            </div>
+            <div class="p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="font-mono text-vermilion font-semibold">19:00</span>
+              <span data-i18n="s3.name" class="font-semibold text-ink">冬夜燈籠與獨立樂團演出</span>
+              <span data-i18n="s3.loc" class="text-ink/60">戶外廣場</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="border-t border-indigoAi/15 bg-indigoAi text-washi py-8 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm">
+      <div data-i18n="footer.copy">© 2026 日台文化季籌備委員會 · 保留所有權利</div>
+      <div class="text-washi/75" data-i18n="footer.note">初步架構版本（支援即時中／日文切換）</div>
+    </div>
+  </footer>
+
+  <script>
+    // 多語系字典（中文 / 日文）
+    const I18N = {
+      zh: {
+        htmlLang: 'zh-Hant',
+        brandTitle: '日台文化季',
+        brandSub: 'TAIWAN × JAPAN FESTIVAL',
+        'nav.programs': '精選單元',
+        'nav.interactive': '互動體驗',
+        'nav.schedule': '展演時刻',
+        'hero.badge': '2026 冬季限定 · 台北華山 × 東京代官山連線',
+        'hero.title': '以工藝與光影，串聯台日的冬日記憶',
+        'hero.desc': '從鐵道便當、陶瓷器皿到獨立音樂與街頭插畫，日台文化季邀請你用雙語探索兩地日常美學，並在線上體驗專屬的緣分占卜與紀念印章。',
+        'hero.ctaPrimary': '開始互動體驗',
+        'hero.ctaSecondary': '瀏覽文化單元',
+        'hero.cardCaption': '雙語策展實驗室 · Prototype v0.1',
+        'programs.title': '精選文化單元',
+        'programs.subtitle': '切換語言即可同步檢視中、日文策展說明。',
+        'p1.tag': '工藝與器物',
+        'p1.title': '鶯歌陶 × 美濃燒對話展',
+        'p1.desc': '透過茶器與餐桌風景，比較兩地泥土質地與窯變色彩，並開放現場手拉坯體驗預約。',
+        'p1.meta': '展區 A · 每日 10:00 - 20:00',
+        'p2.tag': '飲食文化',
+        'p2.title': '鐵道便當與喫茶文化市集',
+        'p2.desc': '集結復刻駅弁、職人手沖咖啡與台灣茶席，重現跨海旅途中的味覺記憶。',
+        'p2.meta': '中庭市集 · 每日 11:00 - 21:00',
+        'p3.tag': '聲音與影像',
+        'p3.title': '夜行列車：台日獨立聲景',
+        'p3.desc': '結合城市錄音、投影裝置與雙地音樂人演出，打造沈浸式的冬夜聽覺旅程。',
+        'p3.meta': '戶外舞台 · 18:30 準時開演',
+        'inter.title': '互動體驗區',
+        'inter.subtitle': '先完成基礎架構的兩個輕量互動模組，未來可再擴充 AR 集章或語音導覽。',
+        'inter.tabOmikuji': '緣分御守抽籤',
+        'inter.tabStamp': '紀念印章互動板',
+        'omikuji.boxBadge': '神籤與御守',
+        'omikuji.boxTag': '台日共鳴',
+        'omikuji.btn': '搖籤占卜',
+        'omikuji.resultLabel': '抽籤結果',
+        'omikuji.luckTravel': '旅運',
+        'omikuji.luckArt': '藝文緣',
+        'omikuji.luckFood': '食緣',
+        'omikuji.luckBond': '人際',
+        'omikuji.adviceLabel': '開運建議',
+        'omikuji.recLabel': '推薦體驗',
+        'stamp.title': '數位紀念印章牆',
+        'stamp.desc': '點擊下方格子蓋章，收集完成可解鎖活動徽章。',
+        'stamp.reset': '重設',
+        'stamp.progressPrefix': '已收集',
+        'stamp.completed': '太棒了！你已完成全部 4 枚日台文化印章！',
+        'schedule.title': '展演時刻表',
+        's1.name': '開幕茶會與雙城連線導覽',
+        's1.loc': '主展廳',
+        's2.name': '台日陶藝家對談：器物與生活',
+        's2.loc': '講座空間',
+        's3.name': '冬夜燈籠與獨立樂團演出',
+        's3.loc': '戶外廣場',
+        'footer.copy': '© 2026 日台文化季籌備委員會 · 保留所有權利',
+        'footer.note': '初步架構版本（支援即時中／日文切換）',
+      },
+      ja: {
+        htmlLang: 'ja',
+        brandTitle: '日台カルチャーシーズン',
+        brandSub: 'TAIWAN × JAPAN FESTIVAL',
+        'nav.programs': 'プログラム',
+        'nav.interactive': 'インタラクティブ',
+        'nav.schedule': 'スケジュール',
+        'hero.badge': '2026 冬限定 · 台北華山 × 東京代官山連動',
+        'hero.title': '工芸と光で紡ぐ、日台の冬物語',
+        'hero.desc': '駅弁や器からインディー音楽・イラストまで。日台文化季ではバイリンガルで日常の美意識をめぐり、おみくじや記念スタンプを体験できます。',
+        'hero.ctaPrimary': '体験を始める',
+        'hero.ctaSecondary': '企画を見る',
+        'hero.cardCaption': 'バイリンガル企画ラボ · Prototype v0.1',
+        'programs.title': '注目の文化プログラム',
+        'programs.subtitle': '言語を切り替えると日中の展示解説が連動します。',
+        'p1.tag': '工芸・器',
+        'p1.title': '鶯歌焼 × 美濃焼 対話展',
+        'p1.desc': '茶器と食卓の風景を通して、土の質感や窯変を比較。ろくろ体験の予約も受付中。',
+        'p1.meta': '展示A · 毎日 10:00 - 20:00',
+        'p2.tag': '食文化',
+        'p2.title': '鉄道弁当と喫茶マルシェ',
+        'p2.desc': '復刻駅弁、ハンドドリップ珈琲、台湾茶席が集結し、旅の記憶を味わいます。',
+        'p2.meta': '中庭マルシェ · 毎日 11:00 - 21:00',
+        'p3.tag': '音・映像',
+        'p3.title': '夜行列車：日台サウンドスケープ',
+        'p3.desc': 'フィールド録音、プロジェクション、両地のライブが織りなす冬の没入体験。',
+        'p3.meta': '屋外ステージ · 18:30 開演',
+        'inter.title': 'インタラクティブ体験',
+        'inter.subtitle': 'まずは2つの軽量モジュールを搭載。今後はARスタンプや音声ガイドへ拡張可能です。',
+        'inter.tabOmikuji': 'ご縁おみくじ',
+        'inter.tabStamp': '記念スタンプ帳',
+        'omikuji.boxBadge': 'おみくじ＆お守り',
+        'omikuji.boxTag': '日台共鳴',
+        'omikuji.btn': 'おみくじを引く',
+        'omikuji.resultLabel': '結果',
+        'omikuji.luckTravel': '旅運',
+        'omikuji.luckArt': '芸文縁',
+        'omikuji.luckFood': '食縁',
+        'omikuji.luckBond': 'ご縁',
+        'omikuji.adviceLabel': '開運アドバイス',
+        'omikuji.recLabel': 'おすすめ体験',
+        'stamp.title': 'デジタル記念スタンプ帳',
+        'stamp.desc': 'マスをタップして押印し、コンプリートでバッジを解放しましょう。',
+        'stamp.reset': 'リセット',
+        'stamp.progressPrefix': '収集済み',
+        'stamp.completed': '素晴らしい！4つの日台文化スタンプをすべて集めました！',
+        'schedule.title': 'スケジュール',
+        's1.name': 'オープニング茶会＆二都市中継ガイド',
+        's1.loc': 'メインホール',
+        's2.name': '日台陶芸家トーク：器と暮らし',
+        's2.loc': 'トークスペース',
+        's3.name': '冬灯籠とインディーバンドライブ',
+        's3.loc': '屋外広場',
+        'footer.copy': '© 2026 日台カルチャーシーズン実行委員会 · All rights reserved',
+        'footer.note': 'プロトタイプ版（日／中リアルタイム切替対応）',
+      },
+    };
+
+    // 御籤資料（含御守、籤詩、運勢與建議）
+    const OMIKUJI_LIST = [
+      {
+        poemNo: { zh: '第壹番', ja: '第一番' },
+        rank: { zh: '大吉 · 旅縁', ja: '大吉 · 旅縁' },
+        charm: {
+          name: { zh: '山海旅緣守', ja: '山海旅縁守' },
+          kanji: { zh: '旅緣', ja: '旅縁' },
+          color: '#1E3A5F',
+        },
+        title: { zh: '山海相逢，雙城皆暖', ja: '山と海が出会い、両都市が温まる' },
+        verse: {
+          zh: '「冬日微風過海峽，茶煙輕繞木窗前。」',
+          ja: '「冬風海峡を越え、茶煙木窓をめぐる。」',
+        },
+        msg: {
+          zh: '適合放慢腳步走進小巷，一杯熱茶或一場展覽都會帶來意想不到的對話。',
+          ja: '路地裏をゆっくり歩くのが吉。温かいお茶や展示が思わぬ出会いを呼びます。',
+        },
+        luck: { travel: '★★★★★', art: '★★★★☆', food: '★★★★★', bond: '★★★★☆' },
+        advice: {
+          zh: '隨身攜帶暖色配件，與同行者分享一份駅弁或茶點，旅途好感倍增。',
+          ja: '暖色系の小物を身につけ、駅弁やお茶請けを分かち合うと運気が高まります。',
+        },
+        rec: { zh: '茶席 × 獨立聲景', ja: '茶席 × サウンドスケープ' },
+      },
+      {
+        poemNo: { zh: '第參番', ja: '第三番' },
+        rank: { zh: '中吉 · 器緣', ja: '中吉 · 器縁' },
+        charm: {
+          name: { zh: '窯變匠心守', ja: '窯変匠心守' },
+          kanji: { zh: '器緣', ja: '器縁' },
+          color: '#4F6D5B',
+        },
+        title: { zh: '一器一會，手感留香', ja: '一器一会、手触りに残る余韻' },
+        verse: {
+          zh: '「泥火淬鍊成釉色，靜觀器底見初心。」',
+          ja: '「土と炎が釉を生み、器底に初心を見る。」',
+        },
+        msg: {
+          zh: '留意器皿的釉色與線條，專注於當下的手作溫度將為你開啟新靈感。',
+          ja: '釉薬の色や線に注目を。手仕事の温もりが新しいインスピレーションをくれます。',
+        },
+        luck: { travel: '★★★☆☆', art: '★★★★★', food: '★★★★☆', bond: '★★★★☆' },
+        advice: {
+          zh: '展場內多停留五分鐘觀察器底落款，適合規劃手作體驗或書寫明信片。',
+          ja: '展示では高台や銘をじっくり観察し、体験予約や絵葉書をしたためるのが吉。',
+        },
+        rec: { zh: '鶯歌陶 × 美濃燒對話展', ja: '鶯歌焼 × 美濃焼 対話展' },
+      },
+      {
+        poemNo: { zh: '第伍番', ja: '第五番' },
+        rank: { zh: '吉 · 味蕾', ja: '吉 · 味覚' },
+        charm: {
+          name: { zh: '駅弁福味守', ja: '駅弁福味守' },
+          kanji: { zh: '福味', ja: '福味' },
+          color: '#C84B31',
+        },
+        title: { zh: '鐵道微風，香氣引路', ja: '鉄道の風、香りに導かれて' },
+        verse: {
+          zh: '「汽笛聲落市集起，一箸雙味記歸程。」',
+          ja: '「汽笛響きて市立ち、一箸に旅路を刻む。」',
+        },
+        msg: {
+          zh: '今天的幸運來自跨界風味，不妨嘗試平常沒點過的組合。',
+          ja: '今日の運気はクロスオーバーな味覚。普段選ばない組み合わせを試してみて。',
+        },
+        luck: { travel: '★★★★☆', art: '★★★☆☆', food: '★★★★★', bond: '★★★★★' },
+        advice: {
+          zh: '先逛市集再看演出，留意限量便當與焙茶拿鐵，與朋友交換試吃最旺。',
+          ja: 'マルシェを先に楽しみ、限定弁当や焙じ茶ラテを仲間とシェアすると吉。',
+        },
+        rec: { zh: '鐵道便當與喫茶市集', ja: '鉄道弁当と喫茶マルシェ' },
+      },
+    ];
+
+    // 紀念印章資料
+    const STAMPS = [
+      { id: 'train', kanji: '鐵', zh: '台鐵紀念章', ja: '台湾鉄道印' },
+      { id: 'tea', kanji: '茶', zh: '高山茶席章', ja: '高山茶印' },
+      { id: 'kiln', kanji: '窯', zh: '陶藝窯變章', ja: '窯変スタンプ' },
+      { id: 'lantern', kanji: '燈', zh: '冬夜燈籠章', ja: '冬灯籠スタンプ' },
+    ];
+
+    let currentLang = 'zh';
+    let currentOmikujiIndex = 0;
+    const collectedStamps = new Set();
+
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      currentLang = lang;
+      document.documentElement.lang = I18N[lang].htmlLang;
+
+      // 更新按鈕樣式
+      const btnZh = document.getElementById('btn-zh');
+      const btnJa = document.getElementById('btn-ja');
+      if (lang === 'zh') {
+        btnZh.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-semibold transition-all bg-indigoAi text-white shadow-sm';
+        btnJa.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-semibold transition-all text-indigoAi hover:bg-white/60';
+      } else {
+        btnJa.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-semibold transition-all bg-indigoAi text-white shadow-sm';
+        btnZh.className = 'px-3 py-1 rounded-full text-xs sm:text-sm font-semibold transition-all text-indigoAi hover:bg-white/60';
+      }
+
+      document.getElementById('brand-title').textContent = I18N[lang].brandTitle;
+      document.getElementById('brand-sub').textContent = I18N[lang].brandSub;
+
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[lang][key]) {
+          el.textContent = I18N[lang][key];
+        }
+      });
+
+      renderOmikuji();
+      renderStamps();
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    }
+
+    function switchTab(tab) {
+      const isOmikuji = tab === 'omikuji';
+      document.getElementById('panel-omikuji').classList.toggle('hidden', !isOmikuji);
+      document.getElementById('panel-stamp').classList.toggle('hidden', isOmikuji);
+
+      const tabOmikuji = document.getElementById('tab-omikuji');
+      const tabStamp = document.getElementById('tab-stamp');
+      const activeCls = 'px-5 py-2.5 rounded-2xl text-sm font-semibold bg-indigoAi text-white shadow-sm transition-all';
+      const idleCls = 'px-5 py-2.5 rounded-2xl text-sm font-semibold bg-white text-indigoAi border border-indigoAi/20 hover:bg-indigoAi/5 transition-all';
+
+      tabOmikuji.className = isOmikuji ? activeCls : idleCls;
+      tabStamp.className = !isOmikuji ? activeCls : idleCls;
+    }
+
+    function drawOmikuji() {
+      const box = document.getElementById('omikuji-box');
+      const card = document.getElementById('omikuji-result-card');
+      const charm = document.getElementById('omikuji-charm-svg');
+
+      box.classList.remove('omikuji-shake');
+      card.classList.remove('omikuji-paper-reveal');
+      charm.classList.remove('scale-105');
+      void box.offsetWidth; // 觸發重繪
+      box.classList.add('omikuji-shake');
+      card.classList.add('omikuji-paper-reveal');
+      charm.classList.add('scale-105');
+
+      currentOmikujiIndex = (currentOmikujiIndex + 1 + Math.floor(Math.random() * 2)) % OMIKUJI_LIST.length;
+      renderOmikuji();
+    }
+
+    function renderOmikuji() {
+      const item = OMIKUJI_LIST[currentOmikujiIndex];
+      document.getElementById('omikuji-poem-no').textContent = item.poemNo[currentLang];
+      document.getElementById('omikuji-rank').textContent = item.rank[currentLang];
+      document.getElementById('omikuji-title').textContent = item.title[currentLang];
+      document.getElementById('omikuji-verse').textContent = item.verse[currentLang];
+      document.getElementById('omikuji-msg').textContent = item.msg[currentLang];
+      document.getElementById('omikuji-advice').textContent = item.advice[currentLang];
+      document.getElementById('omikuji-rec').textContent = item.rec[currentLang];
+
+      // 同步更新御守外觀與名稱
+      document.getElementById('charm-body').setAttribute('fill', item.charm.color);
+      document.getElementById('charm-kanji').textContent = item.charm.kanji[currentLang];
+      document.getElementById('omikuji-charm-name').textContent = item.charm.name[currentLang];
+
+      // 更新四維運勢
+      document.getElementById('luck-travel').textContent = item.luck.travel;
+      document.getElementById('luck-art').textContent = item.luck.art;
+      document.getElementById('luck-food').textContent = item.luck.food;
+      document.getElementById('luck-bond').textContent = item.luck.bond;
+    }
+
+    function renderStamps() {
+      const grid = document.getElementById('stamp-grid');
+      grid.innerHTML = '';
+
+      STAMPS.forEach((stamp) => {
+        const active = collectedStamps.has(stamp.id);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => toggleStamp(stamp.id);
+        btn.className = active
+          ? 'rounded-2xl p-5 border-2 border-vermilion bg-vermilion/5 text-center transition-all shadow-sm'
+          : 'rounded-2xl p-5 border-2 border-dashed border-indigoAi/25 bg-washi/60 text-center hover:border-indigoAi/50 transition-all';
+
+        btn.innerHTML = `
+          <div class="w-14 h-14 mx-auto rounded-full flex items-center justify-center font-serif text-2xl font-bold ${
+            active ? 'bg-vermilion text-white' : 'bg-white text-indigoAi/40 border border-indigoAi/15'
+          }">${stamp.kanji}</div>
+          <div class="mt-3 text-sm font-semibold text-ink">${stamp[currentLang]}</div>
+          <div class="mt-1 text-xs ${active ? 'text-vermilion font-medium' : 'text-ink/45'}">
+            ${active ? (currentLang === 'zh' ? '已蓋章' : '押印済み') : (currentLang === 'zh' ? '點擊蓋章' : 'タップで押印')}
+          </div>
+        `;
+        grid.appendChild(btn);
+      });
+
+      const prefix = I18N[currentLang]['stamp.progressPrefix'];
+      document.getElementById('stamp-progress').textContent = `${prefix} ${collectedStamps.size} / ${STAMPS.length}`;
+    }
+
+    function toggleStamp(id) {
+      collectedStamps.add(id);
+      renderStamps();
+      const toast = document.getElementById('stamp-toast');
+      if (collectedStamps.size === STAMPS.length) {
+        toast.textContent = I18N[currentLang]['stamp.completed'];
+      } else {
+        toast.textContent = '';
+      }
+    }
+
+    function resetStamps() {
+      collectedStamps.clear();
+      document.getElementById('stamp-toast').textContent = '';
+      renderStamps();
+    }
+
+    // 初始化
+    setLanguage('zh');
+  </script>
+</body>
+</html>
